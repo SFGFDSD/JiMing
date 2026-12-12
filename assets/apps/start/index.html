@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>起始页 · 云帆</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      color: #153444;
+      font-family: Inter, sans-serif;
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 100% 5%, #fff0d9, transparent 50%),
+        radial-gradient(ellipse at 0 100%, #cff3ef, transparent 57%), #f4f9f9;
+      display: grid;
+      place-items: center;
+    }
+    main {
+      text-align: center;
+      width: min(680px, 84vw);
+      padding: 24px 0 38px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+    h1 {
+      font-size: 37px;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: 4px;
+    }
+    small {
+      letter-spacing: 0.25em;
+      font-size: 13px;
+      color: #598792;
+      font-weight: 600;
+      margin-left: 3px;
+    }
+    form {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-radius: 22px;
+      background: #fff;
+      padding: 9px 10px 9px 23px;
+      border: 1px solid #dbe7e9;
+      box-shadow: 0 10px 35px #14334412;
+      margin: 34px 0 42px;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      outline: 0;
+      border: none;
+      background: transparent;
+      font:
+        16px Inter,
+        sans-serif;
+      color: #132638;
+    }
+    form:focus-within {
+      border-color: #209d99;
+    }
+    button {
+      border: 0;
+      background: #098284;
+      display: grid;
+      place-items: center;
+      color: white;
+      border-radius: 14px;
+      width: 44px;
+      height: 41px;
+      cursor: pointer;
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-direction: column;
+      padding: 11px 4px 15px;
+      border-radius: 15px;
+    }
+    a:hover {
+      background: #fff9;
+    }
+    i {
+      border-radius: 16px;
+      box-shadow: 0 5px 9px #162c400d;
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      font-style: normal;
+      color: white;
+      font-weight: 700;
+      font-size: 24px;
+      background: var(--c, #274568);
+    }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+    svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+    a svg {
+      width: 29px;
+      height: 29px;
+    }
+    .foot {
+      position: fixed;
+      bottom: 14px;
+      right: 22px;
+      font-size: 12px;
+      color: #6c8a96;
+    }
+    @media (max-height: 365px) {
+      header,
+      .foot {
+        display: none;
+      }
+      form {
+        margin: 10px 0 20px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <svg width="68" height="68" viewBox="0 0 68 68" stroke="none">
+        <path d="M30 5L6 46H30Z" fill="#098787" stroke="none" />
+        <path d="M36 17V46H57Z" fill="#ffa846" stroke="none" />
+        <path d="M3 51H65L55 61H12Z" fill="#153444" stroke="none" />
+      </svg>
+      <h1>云帆</h1>
+      <small>SAIL</small>
+    </header>
+    <form action="https://www.bing.com/search" id="search">
+      <svg width="22" height="22" viewBox="0 0 24 24" color="#648293">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" /></svg
+      ><input
+        id="q"
+        type="search"
+        placeholder="搜索网页或输入网址"
+        name="q"
+        autocomplete="off"
+      /><button title="前往">
+        <svg width="23" height="23" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
+      </button>
+    </form>
+    <nav>
+      <a href="https://www.bilibili.com/"
+        ><i style="--c: #f16693"
+          ><svg viewBox="0 0 24 24">
+            <rect x="2" y="6.5" width="20" height="15" rx="4" />
+            <path d="M6 2l4 4m8-4-4 4M8 12v4m8-4v4" /></svg></i
+        >哔哩哔哩</a
+      >
+      <a href="https://zh.wikipedia.org/"
+        ><i style="--c: white; color: #233244; font-family: serif">W</i>维基百科</a
+      >
+      <a href="https://webkit.org/"
+        ><i style="--c: linear-gradient(#45d1fe, #2372e0)"
+          ><svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" />
+            <path d="m17 6-3 8-8 4 4-8Z" fill="white" /></svg></i
+        >WebKit</a
+      >
+      <a href="https://www.bing.com/"
+        ><i style="--c: #118a8e"
+          ><svg viewBox="0 0 24 24">
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6" /></svg></i
+        >必应搜索</a
+      >
+      <a href="../cinema/index.html"
+        ><i style="--c: linear-gradient(135deg, #cd80ec, #7334dc)"
+          ><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="white" /></svg></i
+        >放映室</a
+      >
+      <a href="../ink/index.html"
+        ><i style="--c: #ffa33e"
+          ><svg viewBox="0 0 24 24"><path d="m4 15 12-12 5 5L9 20l-6 1Zm10-9 4 4M4 15l5 5" /></svg></i
+        >白板</a
+      >
+    </nav>
+  </main>
+  <div class="foot">霁明 &nbsp; / &nbsp; WebKitGTK</div>
+  <script>
+    document.querySelector("form").addEventListener("submit", (e) => {
+      const val = document.querySelector("#q").value.trim();
+      if (!val) {
+        e.preventDefault();
+        return;
+      }
+      if (/^https?:\/\//i.test(val) || /^[\w-]+(?:\.[\w-]+)+(?:\/\S*)?$/.test(val)) {
+        e.preventDefault();
+        location.href = /^https?:/i.test(val) ? val : "https://" + val;
+      }
+    });
+  </script>
+</html>

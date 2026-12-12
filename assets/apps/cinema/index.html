@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    放映室 · 本地视频
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html,
+    body {
+      margin: 0;
+      background: #0c1626;
+      color: #f6f9ff;
+      height: 100%;
+      font:
+        14px Inter,
+        sans-serif;
+      user-select: none;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+    header,
+    .control {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 24px;
+    }
+    header {
+      font-size: 15px;
+      height: 51px;
+      font-weight: 600;
+    }
+    header span {
+      color: #8fa8c4;
+      font-size: 13px;
+      font-weight: 400;
+      margin-left: auto;
+    }
+    b {
+      color: #91e3dd;
+      letter-spacing: 0.05em;
+    }
+    section {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #050d19;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #060f1b;
+      cursor: pointer;
+    }
+    button {
+      display: grid;
+      place-items: center;
+      border: 0;
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      background: transparent;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1b3347;
+    }
+    button#toggle {
+      background: #36caba;
+      color: #062d35;
+      width: 38px;
+      height: 38px;
+    }
+    svg {
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      fill: none;
+      width: 20px;
+      height: 20px;
+    }
+    .control {
+      height: 64px;
+    }
+    .control output {
+      color: #aabdd0;
+      font: 13px Inter;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .rail {
+      position: relative;
+      height: 20px;
+      flex: 1;
+      cursor: pointer;
+    }
+    .rail:before,
+    .rail span {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      height: 4px;
+      background: #30435b;
+      border-radius: 5px;
+      width: 100%;
+    }
+    .rail span {
+      background: #42d5c5;
+      width: 0%;
+    }
+    .rail span:after {
+      content: "";
+      position: absolute;
+      right: -5px;
+      top: -3px;
+      border-radius: 50%;
+      width: 10px;
+      height: 10px;
+      background: #cffafa;
+    }
+    #vol {
+      max-width: 82px;
+    }
+    #error {
+      position: absolute;
+      top: 50%;
+      color: #ffb38c;
+    }
+    body:fullscreen header {
+      display: none;
+    }
+    body:fullscreen .control {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #07132eaa;
+    }
+    body:fullscreen {
+      background: black;
+    }
+  </style>
+  <body>
+    <header>
+      <b>放映室</b>
+      <div id="name">晨航</div>
+      <span>本地媒体</span>
+    </header>
+    <section><video id="movie" playsinline preload="auto"></video><output id="error"></output></section>
+    <div class="control">
+      <button id="toggle" title="播放 / 暂停 (空格)"></button><output id="elapsed">00:00</output>
+      <div class="rail" id="time"><span></span></div>
+      <output id="duration">--:--</output><button id="audio" title="静音 (M)"></button>
+      <div id="vol" class="rail"><span></span></div>
+      <button title="全屏 (F)" id="full">
+        <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6" /></svg>
+      </button>
+    </div>
+    <script>
+      const $ = (s) => document.getElementById(s),
+        v = $("movie"),
+        svg = (t) => `<svg viewBox="0 0 24 24">${t}</svg>`;
+      function openLocal() {
+        const u = location.hash.slice(1);
+        let url;
+        try {
+          url = new URL(u);
+        } catch {}
+        if (
+          url &&
+          url.protocol === "file:" &&
+          !url.host &&
+          /^\/(media|home\/sky)\/[^/]+\.(mp4|m4v|webm|mp3|wav|ogg|mov)$/i.test(url.pathname)
+        ) {
+          v.src = url.href;
+          $("name").textContent = decodeURIComponent(url.pathname.split("/").pop());
+        } else {
+          v.src = "file:///media/sunrise.mp4";
+          $("name").textContent = "晨航   /   First Light";
+        }
+        document.title = $("name").textContent + " · 放映室";
+        $("error").textContent = "";
+        v.load();
+      }
+      const clock = (t) =>
+        isFinite(t)
+          ? String(Math.floor(t / 60)).padStart(2, "0") +
+            ":" +
+            String(Math.floor(t % 60)).padStart(2, "0")
+          : "--:--";
+      const toggle = () =>
+        v.paused ? v.play().catch((e) => ($("error").textContent = e.message)) : v.pause();
+      function state() {
+        $("toggle").innerHTML = svg(
+          v.paused
+            ? '<path d="m7 4 13 8-13 8Z" fill="currentColor"/>'
+            : '<path d="M8 5v14M16 5v14" stroke-width="4"/>',
+        );
+        $("audio").innerHTML = svg(
+          '<path d="M3 9h4l5-4v14l-5-4H3Z" fill="white"/>' +
+            (v.muted ? '<path d="m16 10 5 5m0-5-5 5"/>' : '<path d="M16 8q4 4 0 8m3-11q6 7 0 14"/>'),
+        );
+        $("vol").firstElementChild.style.width = (v.muted ? 0 : v.volume * 100) + "%";
+      }
+      function update() {
+        $("elapsed").value = clock(v.currentTime);
+        $("duration").value = clock(v.duration);
+        $("time").firstElementChild.style.width =
+          (v.duration > 0 ? (v.currentTime / v.duration) * 100 : 0) + "%";
+      }
+      const mute = () => (v.muted = !v.muted);
+      const full = () =>
+        document.fullscreenElement ? document.exitFullscreen() : document.body.requestFullscreen();
+      for (const id of ["time", "vol"])
+        $(id).onclick = (e) => {
+          const b = $(id).getBoundingClientRect(),
+            k = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width));
+          if (id === "time" && Number.isFinite(v.duration)) v.currentTime = k * v.duration;
+          else if (id === "vol") {
+            v.muted = false;
+            v.volume = k;
+          }
+        };
+      $("audio").onclick = mute;
+      v.onclick = $("toggle").onclick = toggle;
+      $("full").onclick = full;
+      v.ontimeupdate = v.ondurationchange = update;
+      v.onended = () => {
+        state();
+        update();
+      };
+      v.onplay = v.onpause = v.onvolumechange = state;
+      v.onerror = () => {
+        $("error").textContent = "无法解码此文件";
+      };
+      window.onkeydown = (e) => {
+        switch (e.key) {
+          case " ":
+            toggle();
+            break;
+          case "m":
+            mute();
+            break;
+          case "f":
+            full();
+            break;
+          case "ArrowRight":
+            v.currentTime += 5;
+            break;
+          case "ArrowLeft":
+            v.currentTime -= 5;
+            break;
+          default:
+            return;
+        }
+        e.preventDefault();
+      };
+      window.onhashchange = openLocal;
+      state();
+      openLocal();
+    </script>
+  </body>
+</html>

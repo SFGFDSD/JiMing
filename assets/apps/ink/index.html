@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><title>白板 · 霁明</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #f6f9fa;
+      font:
+        14px Inter,
+        sans-serif;
+      color: #25475c;
+    }
+    header {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      padding: 10px 28px;
+      gap: 14px;
+      background: white;
+      border-bottom: 1px solid #d8e2e9;
+    }
+    strong {
+      margin-right: 24px;
+    }
+    button {
+      width: 27px;
+      height: 27px;
+      border: 1px solid #22395512;
+      background: var(--c);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    button.sel {
+      outline-offset: 3px;
+      outline: 2px solid #53748a;
+    }
+    button.t {
+      font: 14px sans-serif;
+      width: 68px;
+      height: 34px;
+      background: #edf4f8;
+      color: #195e7b;
+      border-radius: 10px;
+    }
+    canvas {
+      width: 100vw;
+      height: calc(100vh - 62px);
+      cursor: crosshair;
+      touch-action: none;
+      background: radial-gradient(#c7d9de 1px, transparent 1px) 0 0/24px 24px;
+    }
+  </style>
+  <header>
+    <strong>白板</strong><span id="tools" style="display: contents"></span
+    ><input id="size" type="range" min="1" max="30" value="4" /><button
+      class="t"
+      id="undo"
+      style="margin-left: auto"
+    >
+      撤销</button
+    ><button class="t" id="clear">清空</button>
+  </header>
+  <canvas width="1600" height="830"></canvas>
+  <script>
+    const c = document.querySelector("canvas"),
+      a = c.getContext("2d"),
+      list = [],
+      brushes = ["#164267", "#ce6861", "#e89730", "#0a988a", "#5684cf", "#8953c7"];
+    let drawing,
+      color = brushes[0];
+    brushes.forEach((b, i) => {
+      let o = document.createElement("button");
+      o.style.setProperty("--c", b);
+      if (!i) o.className = "sel";
+      tools.append(o);
+      o.onclick = () => {
+        document.querySelector(".sel").className = "";
+        o.className = "sel";
+        color = b;
+      };
+    });
+    function draw() {
+      a.clearRect(0, 0, c.width, c.height);
+      a.lineCap = a.lineJoin = "round";
+      for (const k of list) {
+        a.strokeStyle = k.b;
+        a.lineWidth = k.w;
+        a.beginPath();
+        for (const [x, y] of k.p) a.lineTo(x, y);
+        a.stroke();
+      }
+    }
+    c.onpointerdown = (e) => {
+      drawing = { b: color, w: +size.value, p: [] };
+      list.push(drawing);
+      c.setPointerCapture(e.pointerId);
+      c.onpointermove(e);
+    };
+    c.onpointermove = (e) => {
+      if (drawing) {
+        drawing.p.push([
+          (e.offsetX * c.width) / c.clientWidth,
+          (e.offsetY * c.height) / c.clientHeight,
+        ]);
+        draw();
+      }
+    };
+    c.onpointerup = c.onpointercancel = () => {
+      drawing = null;
+      try {
+        localStorage.setItem("ink", JSON.stringify(list));
+      } catch {}
+    };
+    undo.onclick = () => {
+      list.pop();
+      draw();
+      c.onpointerup();
+    };
+    document.getElementById("clear").onclick = () => {
+      list.length = 0;
+      draw();
+      c.onpointerup();
+    };
+    try {
+      list.push(...JSON.parse(localStorage.getItem("ink") || "[]"));
+      draw();
+    } catch {}
+  </script>
+</html>
